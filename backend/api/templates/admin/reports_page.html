@@ -1,0 +1,432 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<style>
+    .reports-container {
+        padding: 20px;
+        background: #f5f5f5;
+    }
+    
+    .page-title {
+        font-size: 32px;
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .page-subtitle {
+        color: #666;
+        margin-bottom: 30px;
+    }
+    
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .report-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    
+    .report-header {
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .report-header.summary {
+        background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    }
+    
+    .report-header.crisis {
+        background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
+    }
+    
+    .report-header.mothers {
+        background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+    }
+    
+    .report-header.analytics {
+        background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+    
+    .report-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+    
+    .report-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .report-description {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+    
+    .report-body {
+        padding: 20px;
+    }
+    
+    .report-options {
+        margin-bottom: 20px;
+    }
+    
+    .option-group {
+        margin-bottom: 15px;
+    }
+    
+    .option-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    
+    .period-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .period-btn {
+        padding: 8px 16px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+    
+    .period-btn:hover {
+        border-color: #2196F3;
+        background: #E3F2FD;
+    }
+    
+    .period-btn.active {
+        border-color: #2196F3;
+        background: #2196F3;
+        color: white;
+    }
+    
+    .download-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .download-btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        text-align: center;
+        display: inline-block;
+    }
+    
+    .download-btn.csv {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .download-btn.csv:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+    
+    .download-btn.excel {
+        background: #217346;
+        color: white;
+    }
+    
+    .download-btn.excel:hover {
+        background: #1e6f42;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(33, 115, 70, 0.3);
+    }
+    
+    .download-btn.pdf {
+        background: #F44336;
+        color: white;
+    }
+    
+    .download-btn.pdf:hover {
+        background: #e53935;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+    }
+    
+    .info-box {
+        background: #E3F2FD;
+        border-left: 4px solid #2196F3;
+        padding: 15px;
+        border-radius: 4px;
+        margin-top: 30px;
+    }
+    
+    .info-box h3 {
+        margin-top: 0;
+        color: #1976D2;
+    }
+    
+    .info-list {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    
+    .info-list li {
+        margin: 5px 0;
+        color: #555;
+    }
+    
+    .stats-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    .stat-box {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #2196F3;
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <h1 class="page-title">📊 Report Generation</h1>
+    <p class="page-subtitle">Generate and download comprehensive reports in various formats</p>
+    
+    <!-- Quick Stats Preview -->
+    <div class="stats-preview">
+        <div class="stat-box">
+            <div class="stat-value">{{ total_mothers }}</div>
+            <div class="stat-label">Total Mothers</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ total_sessions }}</div>
+            <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ total_messages }}</div>
+            <div class="stat-label">Total Messages</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ crisis_alerts }}</div>
+            <div class="stat-label">Crisis Alerts</div>
+        </div>
+    </div>
+    
+    <!-- Report Cards -->
+    <div class="report-grid">
+        <!-- Summary Report -->
+        <div class="report-card">
+            <div class="report-header summary">
+                <div class="report-icon"></div>
+                <div class="report-title">Summary Report</div>
+                <div class="report-description">Comprehensive overview of all chatbot activities</div>
+            </div>
+            <div class="report-body">
+                <div class="report-options">
+                    <div class="option-group">
+                        <label class="option-label">Select Time Period:</label>
+                        <div class="period-buttons" id="summary-periods">
+                            <button class="period-btn active" data-period="week">Last Week</button>
+                            <button class="period-btn" data-period="month">Last Month</button>
+                            <button class="period-btn" data-period="quarter">Last Quarter</button>
+                            <button class="period-btn" data-period="year">Last Year</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="download-buttons">
+                    <a href="/api/reports/summary/csv/?period=week" class="download-btn csv" id="summary-csv">
+                        📄 Download CSV
+                    </a>
+                    <!-- <a href="/api/reports/summary/excel/?period=week" class="download-btn excel" id="summary-excel">
+                        📊 Download Excel
+                    </a> -->
+                </div>
+                
+                <p style="font-size: 12px; color: #666; margin-top: 15px;">
+                    <strong>Includes:</strong> Sessions, messages, sentiments, intents, language distribution, daily analytics
+                </p>
+            </div>
+        </div>
+        
+        <!-- Crisis Alerts Report -->
+        <div class="report-card">
+            <div class="report-header crisis">
+                <div class="report-icon"></div>
+                <div class="report-title">Crisis Alerts Report</div>
+                <div class="report-description">Detailed breakdown of all crisis situations</div>
+            </div>
+            <div class="report-body">
+                <div class="report-options">
+                    <div class="option-group">
+                        <label class="option-label">Select Time Period:</label>
+                        <div class="period-buttons" id="crisis-periods">
+                            <button class="period-btn active" data-period="week">Last Week</button>
+                            <button class="period-btn" data-period="month">Last Month</button>
+                            <button class="period-btn" data-period="quarter">Last Quarter</button>
+                            <button class="period-btn" data-period="year">Last Year</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="download-buttons">
+                    <a href="/api/reports/crisis/csv/?period=month" class="download-btn csv" id="crisis-csv">
+                        📄 Download CSV
+                    </a>
+                </div>
+                
+                <p style="font-size: 12px; color: #666; margin-top: 15px;">
+                    <strong>Includes:</strong> Alert details, severity levels, keywords detected, review status, notes
+                </p>
+            </div>
+        </div>
+        
+        <!-- Mothers Activity Report -->
+        <div class="report-card">
+            <div class="report-header mothers">
+                <div class="report-icon"></div>
+                <div class="report-title">Mothers Activity Report</div>
+                <div class="report-description">Detailed user activity and engagement data</div>
+            </div>
+            <div class="report-body">
+                <div class="report-options">
+                    <div class="option-group">
+                        <label class="option-label">Select Time Period:</label>
+                        <div class="period-buttons" id="crisis-periods">
+                            <button class="period-btn active" data-period="week">Last Week</button>
+                            <button class="period-btn" data-period="month">Last Month</button>
+                            <button class="period-btn" data-period="quarter">Last Quarter</button>
+                            <button class="period-btn" data-period="year">Last Year</button>
+                        </div>
+                    </div>
+                
+                </div>
+                
+                <div class="download-buttons">
+                    <a href="/api/reports/mothers/csv/" class="download-btn csv">
+                        📄 Download CSV
+                    </a>
+                </div>
+                
+                <p style="font-size: 12px; color: #666; margin-top: 15px;">
+                    <strong>Includes:</strong> Session counts, message counts, language preference, activity status
+                </p>
+            </div>
+        </div>
+        
+        
+    </div>
+    
+    <!-- Information Box -->
+    <div class="info-box">
+        <h3> Report Information</h3>
+        <p><strong>Report Formats:</strong></p>
+        <ul class="info-list">
+            <li><strong>CSV:</strong> Best for data analysis in Excel, Google Sheets, or other tools. Lightweight and universal.</li>
+        </ul>
+        
+        <p style="margin-top: 15px;"><strong>What's Included in Reports:</strong></p>
+        <ul class="info-list">
+            <li>Overall statistics (sessions, messages, mothers)</li>
+            <li>Language distribution (English vs Swahili)</li>
+            <li>Sentiment analysis (positive, neutral, negative)</li>
+            <li>Top conversation topics/intents</li>
+            <li>Crisis alerts with severity levels</li>
+            <li>Daily analytics and trends</li>
+            <li>Average session duration and engagement metrics</li>
+        </ul>
+        
+        <p style="margin-top: 15px;"><strong>Tips:</strong></p>
+        <ul class="info-list">
+            <li>Use CSV format for importing into other systems or databases</li>
+            <li>Generate reports regularly to track trends over time</li>
+            <li>Review crisis alerts report frequently to ensure all are addressed</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+// Handle period button clicks
+document.querySelectorAll('.period-buttons').forEach(container => {
+    container.addEventListener('click', (e) => {
+        if (e.target.classList.contains('period-btn')) {
+            // Remove active class from all buttons in this container
+            container.querySelectorAll('.period-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            e.target.classList.add('active');
+            
+            // Update download links
+            const period = e.target.dataset.period;
+            const reportType = container.id.split('-')[0]; // 'summary' or 'crisis'
+            
+            if (reportType === 'summary') {
+                document.getElementById('summary-csv').href = `/api/reports/summary/csv/?period=${period}`;
+                document.getElementById('summary-excel').href = `/api/reports/summary/excel/?period=${period}`;
+            } else if (reportType === 'crisis') {
+                document.getElementById('crisis-csv').href = `/api/reports/crisis/csv/?period=${period}`;
+            }
+        }
+    });
+});
+
+// Add download feedback
+document.querySelectorAll('.download-btn:not([disabled])').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        const originalText = this.innerHTML;
+        this.innerHTML = '⏳ Generating...';
+        this.style.opacity = '0.7';
+        
+        setTimeout(() => {
+            this.innerHTML = '✓ Downloaded!';
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.style.opacity = '1';
+            }, 2000);
+        }, 1000);
+    });
+});
+</script>
+{% endblock %}

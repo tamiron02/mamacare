@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+
+{% block nav-global %}
+<div style="padding: 10px; background: #417690;">
+    <a href="{% url 'admin:index' %}" style="color: white; margin-right: 20px;">Home</a>
+    <a href="{% url 'admin:custom_dashboard' %}" style="color: white; margin-right: 20px;">Dashboard</a>
+    <a href="{% url 'admin:reports_page' %}" style="color: white; margin-right: 20px;">Reports</a>
+</div>
+{% endblock %}
